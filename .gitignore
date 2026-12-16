@@ -1,0 +1,25 @@
+# Coq
+*.vo
+*.vos
+*.vok
+*.vio
+*.glob
+.*.aux
+.*.cache
+.coq-native/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local typesetting
+/Manuscript/*.aux
+/Manuscript/*.log
+/Manuscript/*.out
+/Manuscript/*.pdf
+/Manuscript/*.synctex.gz
+
+# Local editors
+.DS_Store
+*~
