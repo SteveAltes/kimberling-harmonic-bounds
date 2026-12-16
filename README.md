@@ -31,7 +31,7 @@ F_n=\frac1{D_n}-6t_n=b+\frac{c}{t_n+A_n},
 Consequently, for every positive integer n,
 
 ```math
-\boxed{\displaystyle b+\frac{c}{t_n+\beta}<F_n\le b+\frac{c}{t_n+\alpha}.}
+\boxed{\displaystyle b+\frac{c}{t_n+\beta} < F_n \le b+\frac{c}{t_n+\alpha}.}
 ```
 
 These are the **best constant shifts** with b and c fixed and the denominator positive for every n. Increasing α breaks the upper bound at n = 1, the only case of equality. Decreasing β breaks the lower bound for all sufficiently large n.
