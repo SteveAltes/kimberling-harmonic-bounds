@@ -78,8 +78,8 @@ The B derivatives have signs −, +, − for 0 < x ≤ 1. The C derivatives have
 
 ```math
 \begin{aligned}
-p(1/m)&<E_m<q(1/m),& p_6(1/m)&<E_m,\\
-Q(1/t)&<R_n<P(1/t),& Q_6(1/t)&<R_n<P_5(1/t).
+p(1/m)& < E_m < q(1/m),& p_6(1/m)& < E_m,\\
+Q(1/t)& < R_n < P(1/t),& Q_6(1/t)& < R_n < P_5(1/t).
 \end{aligned}
 ```
 
@@ -90,7 +90,7 @@ These are inequalities at every index, not just truncations of an asymptotic ser
 Because the coefficient of Rₙ is negative, its upper estimate contributes to the lower estimate for Dₙ. Subtracting gives
 
 ```math
-L(t)=\frac{210t^2-21t-32}{1260t^3}<D_n<U(t)=L(t)+\frac{23}{840t^4}.
+L(t)=\frac{210t^2-21t-32}{1260t^3} < D_n < U(t)=L(t)+\frac{23}{840t^4}.
 ```
 
 Put y = t−2. The numerator of L is 210y² + 819y + 766, so Dₙ is positive. Direct multiplication gives
@@ -107,7 +107,7 @@ Put y = t−2. The numerator of L is 210y² + 819y + 766, so Dₙ is positive. D
 Both right sides are positive. Inverting yields
 
 ```math
-b+\frac{c}{t+2}<F_n<b+\frac{c}{t-1}.
+b+\frac{c}{t+2} < F_n < b+\frac{c}{t-1}.
 ```
 
 In particular, Fₙ > b and Aₙ is defined. For s = tₙ₊₁ we have s−t = 2(n+1) ≥ 4, so s−1 > t+2. Thus the upper bound at the next index is strictly below the current lower bound. The squeeze theorem gives both Fₙ → b and tₙ(Fₙ−b) → c.
@@ -162,13 +162,13 @@ Both comparison shifts exceed −2. The following identities, also checked in [S
 The right sides are positive. Monotonicity in d transfers the signs to Dₙ and proves
 
 ```math
-\beta-\frac{K}{t-4}<A_n<\beta-\frac{K}{t+7}\qquad(n\ge5).
+\beta-\frac{K}{t-4} < A_n < \beta-\frac{K}{t+7}\qquad(n\ge5).
 ```
 
 Now s−t ≥ 12, so s−4 > t+7. That extra unit is enough to separate the intervals:
 
 ```math
-A_n<a_+(t)<a_-(s)<A_{n+1}.
+A_n < a_+(t) < a_-(s) < A_{n+1}.
 ```
 
 Both endpoints tend to β. This proves the limit and all comparisons from the fifth index onward.
@@ -178,7 +178,7 @@ Both endpoints tend to β. This proves the limit and all comparisons from the fi
 The refined bounds at t = 30 give
 
 ```math
-d_-=\frac{319638377}{57736800000}<D_5<
+d_-=\frac{319638377}{57736800000} < D_5 <
 \frac{363588660307}{65675610000000}=d_+.
 ```
 
@@ -216,7 +216,7 @@ For fixed n the curve Cₙ(w) = b + c/(tₙ+w) is strictly decreasing on w > −
 
 ```math
 \begin{aligned}
-\bigl[C_n(w)<F_n\ \text{for every }n\ge1\bigr]&\iff w\ge\beta,\\
+\bigl[C_n(w) < F_n\ \text{for every }n\ge1\bigr]&\iff w\ge\beta,\\
 \bigl[F_n\le C_n(w)\ \text{for every }n\ge1\bigr]&\iff w\le\alpha.
 \end{aligned}
 ```
