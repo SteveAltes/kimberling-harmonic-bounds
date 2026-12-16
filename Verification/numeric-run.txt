@@ -1,0 +1,38 @@
+python3 -u Verification/audit.py
+Python 3.14.8 python-flint 0.9.0 FLINT 3.6.0 SymPy 1.14.0
+Stieltjes moments: [1/6, 1/30, 4/315, 1/105, 16/1155, 1528/45045]
+Cleared numerators and denominators: positive coefficients.
+Formal expansion of 1/U - 6t through t^-2: 3/5 + 341/(350*t) - 2789/(3500*t**2)
+Four zero values and four differentiated residuals: exact.
+Tighter shifts, three partial derivatives and slope polynomial: exact.
+Three higher drops, shift expansion and two tail certificates: exact.
+Exact rational shift boxes: indices 1..5 passed.
+Real counterexample: 0.777659 < A(9/8) < 0.777660 < 0.7778 < A(1).
+Rational enclosure of gamma, width < 1e-38
+Exact rational enclosures: n=1..256 passed, 255 F drops and A rises.
+n = 1 F in [0.9507399991338845653085511243 +/- 2.22e-29] A in [0.7778004125323889419538 +/- 4.01e-23]
+n = 2 F in [0.7435447055227839675997865841 +/- 8.39e-30] A in [0.7873329826927814550962 +/- 3.52e-23]
+n = 3 F in [0.6761275207031062244788917643 +/- 9.09e-30] A in [0.7980749312115794686621 +/- 4.93e-23]
+n = 10 F in [0.6087919981141355543186349970 +/- 2.05e-29] A in [0.8150504171835661816068 +/- 4.40e-23]
+n = 100 F in [0.6000964561214873273886720975 +/- 3.65e-29] A in [0.8178564770305895344964 +/- 4.28e-24]
+n = 5000 F in [0.6000000389636345697981884187 +/- 4.10e-29] A in [0.8178885500842734754515 +/- 3.96e-23]
+n = 10000 F in [0.6000000097418828748919081227 +/- 1.81e-29] A in [0.8178885598081338802464 +/- 4.15e-23]
+n = 1000000 F in [0.6000000000009742847400001774 +/- 2.92e-29] A in [0.8178885630495291683781 +/- 1.10e-23]
+Dense interval: 1000000 positive gaps, bounds and floors; 999999 F drops and A rises. Last precision: 400 bits.
+Random pairs: 4096 passed. Seed = 227581
+Power-of-ten triples: 12 passed. Last precision: 40024 bits.
+Scaled error at 10^1000: [0.97428571428571428571428571428571 +/- 4.29e-33]
+Scaled shift at 10^1000: [0.32420438011205204469796277572268 +/- 4.91e-33]
+Outside domain: at zero, floor = 1 and predicted value = 0.
+Real extension: 4097 grid points, sqrt(2), pi passed.
+Direct digamma A(9/8) in [0.77765978138477620792015040 +/- 4.26e-27]
+No floor extension: x = -0.50000000000000 floor = 0 6t = -1.500000000000000
+No floor extension: x = 0.50000000000000 floor = 5 6t = 4.500000000000000
+No floor extension: x = 1.5000000000000 floor = 23 6t = 22.50000000000000
+No floor extension: x = [1.4142135623731 +/- 4.96e-15] floor = 21 6t = [20.48528137423857 +/- 2.93e-16]
+Binary64 n = 5000 gap = 6.66533495063959e-09 floor error = -31
+Binary64 n = 10000 gap = 1.6664998270243814e-09 floor error = 68
+Binary64 n = 10000000 gap = 0.0 floor error = undefined
+Completed without a failed or indeterminate in-domain check.
+
+Exit status: 0
