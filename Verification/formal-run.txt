@@ -1,0 +1,113 @@
+coqc --version
+The Coq Proof Assistant, version 8.20.1
+compiled with OCaml 5.4.0
+cd Proofs && coqc -q Steps.v
+File "./Steps.v", line 5, characters 0-42:
+Warning:
+New coercion path [real; Finite] : Rbar >-> Rbar is not definitionally an identity function.
+[ambiguous-paths,coercions,default]
+cd Proofs && coqc -q Corrections.v
+File "./Corrections.v", line 3, characters 0-21:
+Warning:
+New coercion path [real; Finite] : Rbar >-> Rbar is not definitionally an identity function.
+[ambiguous-paths,coercions,default]
+cd Proofs && coqc -q Gap.v
+File "./Gap.v", line 3, characters 0-27:
+Warning:
+New coercion path [real; Finite] : Rbar >-> Rbar is not definitionally an identity function.
+[ambiguous-paths,coercions,default]
+cd Proofs && coqc -q Result.v
+File "./Result.v", line 2, characters 0-19:
+Warning:
+New coercion path [real; Finite] : Rbar >-> Rbar is not definitionally an identity function.
+[ambiguous-paths,coercions,default]
+Axioms:
+ClassicalDedekindReals.sig_not_dec : forall P : Prop, {~ ~ P} + {~ P}
+ClassicalDedekindReals.sig_forall_dec :
+  forall P : nat -> Prop,
+  (forall n : nat, {P n} + {~ P n}) ->
+  {n : nat | ~ P n} + {forall n : nat, P n}
+FunctionalExtensionality.functional_extensionality_dep :
+  forall (A : Type) (B : A -> Type) (f g : forall x : A, B x),
+  (forall x : A, f x = g x) -> f = g
+Classical_Prop.classic : forall P : Prop, P \/ ~ P
+cd Proofs && coqc -q Refined.v
+File "./Refined.v", line 3, characters 0-22:
+Warning:
+New coercion path [real; Finite] : Rbar >-> Rbar is not definitionally an identity function.
+[ambiguous-paths,coercions,default]
+cd Proofs && coqc -q Sharp.v
+File "./Sharp.v", line 3, characters 0-23:
+Warning:
+New coercion path [real; Finite] : Rbar >-> Rbar is not definitionally an identity function.
+[ambiguous-paths,coercions,default]
+Axioms:
+ClassicalDedekindReals.sig_not_dec : forall P : Prop, {~ ~ P} + {~ P}
+ClassicalDedekindReals.sig_forall_dec :
+  forall P : nat -> Prop,
+  (forall n : nat, {P n} + {~ P n}) ->
+  {n : nat | ~ P n} + {forall n : nat, P n}
+FunctionalExtensionality.functional_extensionality_dep :
+  forall (A : Type) (B : A -> Type) (f g : forall x : A, B x),
+  (forall x : A, f x = g x) -> f = g
+Classical_Prop.classic : forall P : Prop, P \/ ~ P
+cd Proofs && coqchk -silent -o Result Sharp
+
+CONTEXT SUMMARY
+===============
+
+* Theory: Set is predicative
+
+* Theory: Rewrite rules are not allowed
+
+* Axioms:
+    Coq.Numbers.Cyclic.Int63.PrimInt63.compares
+    Coq.Strings.PrimString.string
+    Coq.Strings.PrimString.length
+    Coq.Numbers.Cyclic.Int63.PrimInt63.diveucl_21
+    Coq.Strings.PrimString.make
+    Coq.Strings.PrimString.sub
+    Coq.Strings.PrimString.get
+    Coq.Strings.PrimString.cat
+    Coq.Numbers.Cyclic.Int63.PrimInt63.addmuldiv
+    Coq.Numbers.Cyclic.Int63.PrimInt63.addcarryc
+    Coq.Logic.FunctionalExtensionality.functional_extensionality_dep
+    Coq.Reals.ClassicalDedekindReals.sig_not_dec
+    Coq.Numbers.Cyclic.Int63.PrimInt63.tail0
+    Coq.Numbers.Cyclic.Int63.PrimInt63.head0
+    Coq.Numbers.Cyclic.Int63.PrimInt63.subc
+    Coq.Numbers.Cyclic.Int63.PrimInt63.mulc
+    Coq.Numbers.Cyclic.Int63.PrimInt63.mods
+    Coq.Numbers.Cyclic.Int63.PrimInt63.lxor
+    Coq.Numbers.Cyclic.Int63.PrimInt63.ltsb
+    Coq.Numbers.Cyclic.Int63.PrimInt63.lesb
+    Coq.Numbers.Cyclic.Int63.PrimInt63.land
+    Coq.Numbers.Cyclic.Int63.PrimInt63.divs
+    Coq.Numbers.Cyclic.Int63.PrimInt63.addc
+    Coq.Numbers.Cyclic.Int63.PrimInt63.sub
+    Coq.Numbers.Cyclic.Int63.PrimInt63.mul
+    Coq.Numbers.Cyclic.Int63.PrimInt63.mod
+    Coq.Numbers.Cyclic.Int63.PrimInt63.ltb
+    Coq.Numbers.Cyclic.Int63.PrimInt63.lsr
+    Coq.Numbers.Cyclic.Int63.PrimInt63.lsl
+    Coq.Numbers.Cyclic.Int63.PrimInt63.lor
+    Coq.Numbers.Cyclic.Int63.PrimInt63.leb
+    Coq.Numbers.Cyclic.Int63.PrimInt63.int
+    Coq.Numbers.Cyclic.Int63.PrimInt63.eqb
+    Coq.Numbers.Cyclic.Int63.PrimInt63.div
+    Coq.Numbers.Cyclic.Int63.PrimInt63.asr
+    Coq.Numbers.Cyclic.Int63.PrimInt63.add
+    Coq.Numbers.Cyclic.Int63.PrimInt63.subcarryc
+    Coq.Reals.ClassicalDedekindReals.sig_forall_dec
+    Coq.Logic.Classical_Prop.classic
+    Coq.Strings.PrimString.compare
+    Coq.Numbers.Cyclic.Int63.PrimInt63.diveucl
+    Coq.Numbers.Cyclic.Int63.PrimInt63.compare
+
+* Constants/Inductives relying on type-in-type: <none>
+
+* Constants/Inductives relying on unsafe (co)fixpoints: <none>
+
+* Inductives whose positivity is assumed: <none>
+
+Exit status: 0
