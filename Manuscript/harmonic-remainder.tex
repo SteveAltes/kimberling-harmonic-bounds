@@ -1,0 +1,1302 @@
+% Standalone manuscript. Compile twice with pdflatex. No shell escape.
+% Proofs/ contains the Coq sources. Verification/audit.py matches Appendix C.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,top=1.02in,bottom=1.00in,left=1.04in,right=1.04in,
+            headheight=14pt,headsep=15pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,microtype}
+\usepackage{fancyhdr,xcolor,listings}
+\usepackage[hyphens]{url}
+\usepackage[unicode,colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Optimal Rational Bounds for the Reciprocal Remainder in Kimberling's Harmonic-Number Identity},
+  pdfauthor={Kimberling Harmonic Bounds project}]{hyperref}
+\definecolor{ink}{HTML}{182F46}
+\definecolor{sea}{HTML}{006B68}
+\definecolor{soft}{HTML}{516070}
+\hypersetup{linkcolor=sea,urlcolor=sea,citecolor=sea}
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i
+  \do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v
+  \do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{soft}Harmonic numbers \enspace / \enspace Reciprocal remainders}
+\fancyhead[R]{\sffamily\small\color{soft}A227581\,(3)}
+\fancyfoot[L]{\sffamily\footnotesize\color{soft}Kimberling Harmonic Bounds \enspace / \enspace Research manuscript}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.4pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{1.1em}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\newcommand{\parttitle}[1]{\section*{\sffamily\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\bfseries\color{sea}#1}\quad\ignorespaces}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\e}{\mathrm e}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\lab}[1]{\noindent{\footnotesize\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\src}[1]{\par{\raggedright\noindent\footnotesize\url{#1}\par}}
+\newcommand{\nextpage}[1]{\clearpage\parttitle{#1}}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\lstset{basicstyle=\fontsize{8.65pt}{10.05pt}\selectfont\ttfamily,
+  keywordstyle=\bfseries\color{ink},commentstyle=\color{soft},
+  stringstyle=\color{sea},showstringspaces=false,columns=fullflexible,
+  keepspaces=true,breaklines=true,breakatwhitespace=false,tabsize=4,
+  aboveskip=5pt,belowskip=5pt,numbers=none}
+\begin{document}
+\thispagestyle{plain}
+\lab{REAL ANALYSIS \enspace / \enspace HARMONIC NUMBERS \enspace / \enspace DECEMBER 2026}
+\vspace{4pt}
+{\noindent\fontsize{19.4}{23}\selectfont\bfseries\color{ink}
+Optimal Rational Bounds for the\\
+Reciprocal Remainder in Kimberling's\\
+Harmonic-Number Identity\par}
+\vspace{6pt}
+\noindent{\sffamily\small\color{soft}AI-assisted research manuscript. Not peer reviewed.}\par
+\vspace{4pt}\hrule\vspace{5pt}
+\noindent\textbf{Abstract.}
+For positive integers \(n\), put \(t=n(n+1)\). The reciprocal
+\((\gamma+H_t-2H_n)^{-1}\) has known integer part \(6t\).
+Its fractional part \(F_n\) decreases to \(3/5\). We prove that
+\(A_n=(341/350)/(F_n-3/5)-t\) increases strictly to \(2789/3410\).
+The first term and the limit determine the optimal constant shifts in
+a two-sided rational bound for \(F_n\). Coq proofs accompany the two main
+integer theorems. A separate integral argument gives a decreasing real
+interpolation of \(F_n\), but the optimal integer upper bound fails at \(9/8\).
+We make no claim of priority.
+
+\smallskip
+\noindent{\small\textbf{MSC 2020:} Primary 26D15. Secondary 33B15, 41A60 \cite{msc}.\\
+\textbf{Keywords:} harmonic numbers, digamma, Euler's constant, reciprocal error, formal proof.}
+
+\parttitle{The statement and its scope}
+Let \(\NN=\{0,1,2,\ldots\}\). For \(m\in\NN\), let \(H_m=\sum_{k=1}^m k^{-1}\),
+with \(H_0=0\). Write \(\log\) for the natural logarithm and
+\(\gamma=\lim_{m\to\infty}(H_m-\log m)\), along positive integers.
+For \(y\in\RR\), \(\fl{y}\) is the unique integer \(j\) with \(j\le y<j+1\).
+For \(n\in\NN\), \(n\ge1\), set
+\[
+ t=t_n=n(n+1),\qquad D_n=\gamma+H_t-2H_n,\qquad
+ b=\frac35,\quad c=\frac{341}{350}.
+\]
+\begin{theorem}[Integer remainder]\label{th:main}
+For every such \(n\), \(D_n>0\). The quantity \(F_n=D_n^{-1}-6t_n\) satisfies
+\begin{equation}\label{eq:bracket}
+\boxed{\displaystyle b+\frac{c}{t+2}<F_n<b+\frac{c}{t-1}.}
+\end{equation}
+Moreover \(F_{n+1}<F_n\), and
+\begin{equation}\label{eq:limits}
+ \lim_{n\to\infty} F_n=b,\qquad \lim_{n\to\infty} t_n(F_n-b)=c.
+\end{equation}
+The exact range bounds are \(b<F_n\le F_1=(\gamma-1/2)^{-1}-12<1\).
+The upper endpoint occurs only at \(n=1\) and the infimum is not attained.
+\end{theorem}
+\noindent In particular \(F_n\) really is the fractional part, a conclusion rather than an
+assumption. The known identity is
+\begin{equation}\label{eq:floor}
+   \fl{\frac{1}{\gamma+H_{n(n+1)}-2H_n}}=6n(n+1).
+\end{equation}
+Theorem~\ref{th:sharp} gives the optimal shifts. Its proof uses only
+elementary calculus and exact rational comparisons, with no conjecture about \(\gamma\).
+
+\nextpage{What was already known}
+\topic{The exact problem.}
+For positive integers \(m,n\), Kimberling's 2013 OEIS entry asks for the
+least integer \(k\ge0\) making
+\(H_m+H_n-H_{mn+k}<\gamma\), and lists four conjectures about the diagonal
+\cite{oeis}. Equation \eqref{eq:floor} is its third conjecture.
+The fourth uses \(2H_n-H_{t-1}-\gamma=1/t-D_n\), a different denominator.
+The associated AlphaProof Nexus file and OEIS A227582 concern that fourth
+question \cite{other}. The two floor expressions are distinct.
+
+Left to Solve records a Lean solution of all four by \texttt{@Aryan-Poonacha}
+with an AI agent, dated 28 November 2026 and reviewed on 5 December
+\cite{lts,archive}. In the archived file, the lemma \texttt{gap} proves
+\[
+              \frac1{6t+1}<D_n<\frac1{6t},
+\]
+and \texttt{OMA.solution} takes the floor. Its use of a natural-valued floor
+is immaterial since the reciprocal is positive. The proof predates this
+note. The file uses the same decomposition and three of the same truncations
+as the elementary proof here. We do not claim a different basic method.
+
+\topic{The limits are implicit in earlier work.}
+Let \(\Gamma(y)=\int_0^\infty v^{y-1}\e^{-v}\dd v\) for \(y>0\) and
+\(\psi(y)=\Gamma'(y)/\Gamma(y)\). The digamma identities
+\(\psi(k+1)=H_k-\gamma\) and \(\psi(y+1)=\psi(y)+1/y\)
+hold for \(k\in\NN\), \(y>0\) \cite{digamma}.
+Put \(m=t/2\) in Chen's equation (20) on page 6 of the 2019 article
+\cite{chen}. In the notation of this note it gives
+\[
+ H_n=\gamma+\tfrac12\psi(t)
+    +\frac5{12t}+\frac1{120t^2}+\frac4{315t^3}
+    -\frac{23}{1680t^4}+O(t^{-5}).
+\]
+Here \(O(t^{-k})\) denotes a quantity bounded in absolute value by \(Ct^{-k}\)
+for some constant \(C\) and all sufficiently large \(t\).
+Since \(D_n=\psi(t+1)-2\psi(n+1)\), subtraction gives
+\begin{equation}\label{eq:expD}
+ D_n=\frac1{6t}-\frac1{60t^2}-\frac8{315t^3}+\frac{23}{840t^4}+O(t^{-5}).
+\end{equation}
+Multiplying this by \(6t+3/5+341/(350t)-2789/(3500t^2)\) gives
+\(1+O(t^{-4})\). As \(D_n\sim1/(6t)\), division is legitimate for large \(t\),
+so
+\[
+       F_n=\frac35+\frac{341}{350t}-\frac{2789}{3500t^2}+O(t^{-3}).
+\]
+The notation \(u\sim v\) means \(u/v\to1\).
+This already yields both limits and eventual decrease:
+the first correction drops by \(c(t_{n+1}-t_n)/(t_nt_{n+1})\sim2c/n^3\),
+which dominates an \(O(n^{-4})\) error. An asymptotic expansion alone
+does not control all small indices.
+
+\topic{Why check every index?}
+The underlying triangular-number estimates are classical \cite{berndt,villarino}.
+The question left for this calculation is how little precision is needed to
+separate every pair of consecutive remainders, including the first.
+
+\nextpage{Elementary proof: two controlled errors}
+\topic{Existence and cancellation.}
+For positive real \(u\), integration of \(1/v\) gives \(\log u\le u-1\),
+strictly unless \(u=1\). With \(u=m/(m+1)\) this implies
+\(\log((m+1)/m)>1/(m+1)\). Thus \(H_m-\log m\) decreases.
+Also \(\log(1+1/k)<1/k\) gives \(H_m>\log(m+1)\) by summation.
+Completeness gives a finite limit, which defines \(\gamma\). Write
+\[
+ E_m=H_m-\log m-\gamma,\qquad
+ R_n=H_n-\tfrac12\log t_n-\gamma.
+\]
+Both tend to zero since \(R_n=E_n-\tfrac12\log(1+1/n)\).
+The exact cancellation is
+\begin{equation}\label{eq:cancel}
+                D_n=E_{t_n}-2R_n.
+\end{equation}
+
+\begin{lemma}[Strict comparison]\label{lem:drop}
+If \(a_j,b_j\to0\) and
+\(a_j-a_{j+1}<b_j-b_{j+1}\) for every \(j\ge j_0\), then
+\(a_j<b_j\) for every \(j\ge j_0\).
+\end{lemma}
+\begin{proof}
+The difference \(b_j-a_j\) strictly decreases to zero. Each term is
+nonnegative and strictly greater than the next, hence positive.
+This argument retains strictness without passing a strict inequality
+directly through a limit.
+\end{proof}
+
+\begin{lemma}[Ordinary error]\label{lem:E}
+Put \(p(x)=x/2-x^2/12\), \(q(x)=p(x)+x^4/120\).
+Then \(p(1/m)<E_m<q(1/m)\) for every integer \(m\ge1\).
+\end{lemma}
+\begin{proof}
+At \(x=1/m\), the next argument is \(x/(1+x)\), and the drop of \(E_m\)
+is \(\log(1+x)-x/(1+x)\). For \(f=p,q\), put
+\[
+ B_f(x)=f(x)-f\left(\frac{x}{1+x}\right)-\log(1+x)+\frac{x}{1+x}.
+\]
+Both residuals vanish at zero. Differentiating gives
+\[
+ B_f'(x)= f'(x)-\frac{f'(x/(1+x))}{(1+x)^2}-\frac{x}{(1+x)^2},
+\]
+so substitution and reduction give
+\begin{equation}\label{eq:ordinary}
+ B_p'(x)=-\frac{x^4}{6(1+x)^3},\qquad
+ B_q'(x)=\frac{x^6(x^2+5x+5)}{30(1+x)^5}.
+\end{equation}
+The rational functions and logarithm are continuous on \([0,1]\)
+and differentiable inside. For every \(0<x\le1\), the mean value theorem
+on \([0,x]\) gives \(B_p(x)<0<B_q(x)\). As the two polynomial
+approximants also tend to zero, Lemma~\ref{lem:drop} applies twice.
+\end{proof}
+
+\noindent This proof does not treat a truncated asymptotic series as a global
+inequality. The bounds on the drops certify the signs of the errors at
+each index.
+
+\nextpage{The triangular error and the reciprocal}
+\begin{lemma}[Triangular error]\label{lem:R}
+Set \(P(y)=y/6-y^2/30+4y^3/315\) and
+\(Q(y)=P(y)-y^4/105\). For every integer \(n\ge1\),
+\[
+                   Q(1/t_n)<R_n<P(1/t_n).
+\]
+\end{lemma}
+\begin{proof}
+Put \(x=1/(n+1)\). Then \(1/t_n=x^2/(1-x)\) and
+\(1/t_{n+1}=x^2/(1+x)\). The drop of \(R_n\) is
+\(\tfrac12[\log(1+x)-\log(1-x)]-x\), since
+\(t_{n+1}/t_n=(n+2)/n\).
+For \(f=P,Q\), write \(v_{\pm}(x)=x^2/(1\pm x)\) and
+\[
+ C_f(x)=f(v_-(x))-f(v_+(x))-\tfrac12[\log(1+x)-\log(1-x)]+x.
+\]
+These functions are regular on \([0,1/2]\) and vanish at zero. Using
+\(v_\pm'(x)=x(2\pm x)/(1\pm x)^2\), the derivative is
+\(f'(v_-)v_-'-f'(v_+)v_+'-x^2/(1-x^2)\). Hence
+\begin{equation}\label{eq:tri}
+ C_P'(x)=\frac{8x^8(9-x^2)}{105(1-x^2)^4},\qquad
+ C_Q'(x)=-\frac{32x^{10}(5-x^2)}{105(1-x^2)^5}.
+\end{equation}
+Their signs are positive and negative, respectively, for \(0<x\le1/2\).
+The mean value theorem gives \(C_Q(x)<0<C_P(x)\). Both approximants
+vanish in the limit, so Lemma~\ref{lem:drop} gives the claim.
+\end{proof}
+
+\topic{The direction of subtraction.}
+Because the coefficient of \(R_n\) is \(-2\), its \emph{upper} bound enters
+the lower bound on \(D_n\). By \eqref{eq:cancel}, Lemmas~\ref{lem:E}
+and~\ref{lem:R} give \(L(t)<D_n<U(t)\), where
+\begin{align}
+ L(t)&=p(1/t)-2P(1/t)=\frac{210t^2-21t-32}{1260t^3},\label{eq:L}\\
+ U(t)&=q(1/t)-2Q(1/t)=L(t)+\frac{23}{840t^4}.\label{eq:U}
+\end{align}
+For \(y=t-2\ge0\), the numerator of \(L\) is \(210y^2+819y+766>0\).
+Thus the reciprocal is defined. Put \(\ell(t)=b+c/(t+2)\),
+\(r(t)=b+c/(t-1)\). Clearing positive denominators gives
+\begin{align}
+ 1-(6t+\ell(t))U(t)&=\frac{169302y^2+421622y+113527}{882000t^4(t+2)},\label{eq:clearL}\\
+ (6t+r(t))L(t)-1&=\frac{57729y+111266}{441000t^3(t-1)}.\label{eq:clearU}
+\end{align}
+All coefficients shown are positive. Consequently
+\(6t+\ell(t)<1/U(t)<1/D_n<1/L(t)<6t+r(t)\), proving
+\eqref{eq:bracket}. The symbols \(P,Q\) take reciprocal arguments throughout.
+
+\nextpage{Completing the proof and testing sharpness}
+\begin{proof}[Conclusion of Theorem~\ref{th:main}]
+Write \(s=t_{n+1}\). Then \(s-t=2(n+1)\ge4\), so \(s-1>t+2\).
+As \(c>0\), the two intervals are disjoint in the required order:
+\[
+             F_{n+1}< b+\frac{c}{s-1}< b+\frac{c}{t+2}<F_n .
+\]
+The bounds \eqref{eq:bracket} tend to \(b\). Subtraction of \(b\) and
+multiplication by \(t>0\) give
+\[
+             \frac{ct}{t+2}<t(F_n-b)<\frac{ct}{t-1},
+\]
+whose endpoints tend to \(c\). The squeeze theorem proves both limits.
+
+The upper bound in \eqref{eq:bracket} at \(n=1\) exceeds \(1\).
+The first index therefore requires a separate check. Directly,
+\(H_2=3/2\), \(H_6=49/20\), so
+\[
+ D_1=\gamma-\tfrac12,\qquad D_2=\gamma-\tfrac{11}{20},
+ \qquad D_1=D_2+\tfrac1{20}.
+\]
+At \(t_2=6\), \eqref{eq:L} yields
+\[
+ D_1>L(6)+\tfrac1{20}=\frac{2101}{27216}>\frac1{13}
+ \qquad(13\cdot2101-27216=97).
+\]
+It follows that \(F_1<1\). Strict decrease and the limit imply the
+claimed sharp constant endpoints. Since \(6t\) is integral and \(0<F_n<1\),
+the definition of the floor proves \eqref{eq:floor}.
+\end{proof}
+
+\topic{Other diagonal claims.}
+Since \(0<D_n<1/(6t)<1/t\), one has
+\(2H_n-H_t<\gamma<2H_n-H_{t-1}\). Strict increase of \(H_m\) shows
+that the least nonnegative integer shift from \(n^2\) giving the strict
+lower side is \(n\). These are the first two assertions in \cite{oeis},
+already proved in \cite{lts,archive}.
+
+\topic{The shifts are not sharp.}
+Replacing \(+2,-1\) in \eqref{eq:bracket} by \(+7/4,-1/3\), respectively,
+tightens both sides. Indeed the two positive differences in
+\eqref{eq:clearL}--\eqref{eq:clearU} become, in the same order,
+\[
+ \frac{266994y^2+622534y+79319}{441000t^4(4t+7)},\qquad
+ \frac{9989y+11306}{147000t^3(3t-1)} .
+\]
+Thus the shifts \(2\) and \(-1\) suffice to separate the intervals but
+are not optimal. To find the best constants, keep \(b,c\) fixed and require
+positive denominators for all \(n\ge1\).
+
+\topic{An exact parameter.}
+Instead of trying successively better constants, solve for the shift giving
+equality at each index. The two best constants will then be the supremum
+and the infimum of this sequence of shifts.
+
+\nextpage{Optimal shifts on the positive integers}
+\noindent For real \(w>-2\), let \(C_n(w)=b+c/(t_n+w)\). The restriction
+is exactly what ensures positive denominators for every \(n\ge1\).
+Define the shift that makes the approximation exact at each \(n\):
+\[
+ A_n=\frac{c}{F_n-b}-t_n,\qquad
+ \alpha=A_1=\frac{c}{(\gamma-1/2)^{-1}-12-b}-2,\qquad
+ \beta=\frac{2789}{3410}.
+\]
+The denominator \(F_n-b\) is positive by Theorem~\ref{th:main}.
+The relation \(F_n=C_n(A_n)\) is exact since \(t_n+A_n=c/(F_n-b)>0\)
+(the same formula makes sense individually whenever \(w>-t_n\)).
+
+\begin{theorem}[Optimal shifts on the integers]\label{th:sharp}
+The sequence \(A_n\) increases strictly to \(\beta\). In particular
+\begin{equation}\label{eq:sharp}
+ \boxed{\displaystyle b+\frac{c}{t+\beta}<F_n\le b+\frac{c}{t+\alpha}.}
+\end{equation}
+Only \(n=1\) gives equality on the right. For \(w>-2\), one has
+\begin{align*}
+   [\,C_n(w)<F_n\ \text{for all }n\ge1\,]&\iff w\ge\beta,\\
+   [\,F_n\le C_n(w)\ \text{for all }n\ge1\,]&\iff w\le\alpha .
+\end{align*}
+\end{theorem}
+\noindent The limit \(\beta\) is already forced by the coefficient
+\(-2789/3500\) in the expansion of \(F_n\): its negative divided by \(c\) is
+\(\beta\). It is the \emph{all-index order} that needs proof.
+
+\topic{One more level of precision.}
+Use the polynomials
+\[
+ p_6(x)=q(x)-\frac{x^6}{252},\quad P_5(x)=Q(x)+\frac{16x^5}{1155},\quad
+ Q_6(x)=P_5(x)-\frac{1528x^6}{45045}.
+\]
+For the same \(B,C\) as before the three further derivatives are
+\begin{align*}
+ B_{p_6}'(x)&=-\frac{x^8(5x^4+35x^3+98x^2+126x+63)}{210(1+x)^7},\\
+ C_{P_5}'(x)&=\frac{32x^{12}(191-26x^2-5x^4)}{1155(1-x^2)^6},\\
+ C_{Q_6}'(x)&=-\frac{128x^{14}(3045+266x^2-255x^4)}{15015(1-x^2)^7}.
+\end{align*}
+The signs are \(-,+,-\) on the respective positive intervals of
+Lemmas~\ref{lem:E} and~\ref{lem:R}. All three residuals vanish at zero.
+The same mean value and strict comparison arguments give
+\(p_6(1/m)<E_m\) and \(Q_6(1/t)<R_n<P_5(1/t)\).
+With \(V(t)=U(t)-32/(1155t^5)\), these imply
+\begin{equation}\label{eq:refine}
+   L_*(t):=V(t)-\frac{1}{252t^6}<D_n<
+   V(t)+\frac{3056}{45045t^6}=:U_*(t).
+\end{equation}
+The right side uses \(q\), not \(p_6\). Both sides agree through \(t^{-5}\).
+Expanding \(cd/(1-(6t+b)d)-t\) at \(d=L_*(t),U_*(t)\) gives the same
+\(\beta-K/t+O(t^{-2})\) in each case. This motivates the next choice of
+\(K\). Its validity will follow from exact identities, not from truncation.
+
+\nextpage{Proof of the optimal shifts}
+\topic{A sign test without fragile division.}
+For \(t\ge2,\ w>-2\) and \(d\in\RR\), write
+\[
+ T(t,w,d)=cd-(t+w)\{1-(6t+b)d\}.
+\]
+Its slope in \(d\) is \(c+(t+w)(6t+b)>0\). At the actual gap,
+\begin{equation}\label{eq:sign}
+ T(t,w,D_n)=(A_n-w)(F_n-b)D_n .
+\end{equation}
+Both factors after \(A_n-w\) are positive. This converts bounds on \(D_n\)
+to bounds on \(A_n\) without assuming that \(A_n\) is monotone.
+
+\topic{Tail beginning at \(n=5\).}
+Put \(K=791675/2441901\), \(a_-(t)=\beta-K/(t-4)\) and
+\(a_+(t)=\beta-K/(t+7)\). Both shifts exceed \(-2\) for \(t\ge30\)
+since \(0<K<1\). For \(y=t-30\), direct multiplication in \eqref{eq:refine} gives
+\begin{align*}
+ T(t,a_-(t),L_*(t))&=
+ \frac{586114045t^3+11986539039t^2+5800312494t+542106730}
+      {22563165240t^6(t-4)},\\
+ -T(t,a_+(t),U_*(t))&=
+ \frac{11952353523y^3+836778509826y^2+17710072415508y+100848323819576}
+      {97773716040t^6(t+7)}.
+\end{align*}
+The signs are positive. By monotonicity in \(d\) and \eqref{eq:sign},
+\begin{equation}\label{eq:tail}
+                 \beta-\frac{K}{t-4}<A_n<\beta-\frac{K}{t+7}
+                 \qquad(n\ge5).
+\end{equation}
+Now \(s=t_{n+1}\) has \(s-t\ge12\), so \(s-4>t+7\).
+Thus \(A_n<a_+(t)<a_-(s)<A_{n+1}\). The squeeze theorem gives
+\(A_n\to\beta\), and also \(t_n(\beta-A_n)\to K\).
+The latter squeeze is a paper corollary, not a separate Coq limit statement.
+
+\topic{Four initial comparisons.}
+For \(1\le n\le5\), write \(D_n=D_5+\delta_n\) with
+\(\delta_n=H_{t_n}-2H_n-H_{30}+2H_5\). Equation \eqref{eq:refine} gives
+\[
+ d_-=\frac{319638377}{57736800000}<D_5<
+ \frac{363588660307}{65675610000000}=d_+.
+\]
+The following table is rational. For each row \(l,u\) are the displayed
+endpoints. Substitution gives \(T(t,l,d_-+\delta_n)>0\) and
+\(T(t,u,d_++\delta_n)<0\), hence \(l<A_n<u\).
+\begin{center}\small
+\begin{tabular}{@{}rr r rr@{}}
+\toprule
+\(n\)&\(t\)&\(\delta_n\)&\(10^4 l\)&\(10^4 u\)\\ \midrule
+1&2&\(166948058573/2329089562800\)&7778&7779\\
+2&6&\(50493580433/2329089562800\)&7870&7880\\
+3&12&\(19153378163/2329089562800\)&7980&7990\\
+4&20&\(1417709/515057400\)&8040&8050\\
+5&30&\(0\)&8050&8090\\ \bottomrule
+\end{tabular}
+\end{center}
+The intervals are strictly ordered, including the touching open endpoints.
+Thus \(\min A_n=\alpha\) and \(\sup A_n=\beta\), not attained at the top.
+Since \(C_n\) strictly decreases in its argument, the bound and both
+equivalences of Theorem~\ref{th:sharp} follow. \hfill\(\square\)
+
+\nextpage{Independent proof by positive integrals}
+\noindent This argument replaces the drop comparisons, including the three
+higher derivatives. It reuses the rational sign tests, not the discrete
+estimates. For real \(x\ge1\) put \(t=x(x+1)\), \(z=x+1/2=\sqrt{t+1/4}\), and
+\begin{align*}
+ E(t)&=\psi(t+1)-\log t,&
+ R(t)&=\psi(x+1)-\tfrac12\log t,\\
+ \mathcal D(x)&=\psi(t+1)-2\psi(x+1)=E(t)-2R(t),&
+ \mathcal F(x)&=1/\mathcal D(x)-6t .
+\end{align*}
+Use \(\mathcal F\) only once positivity has been shown. At \(x=n\)
+these are the earlier \(E_{t_n}, R_n, D_n, F_n\) by \cite{digamma}.
+
+\topic{Two measures.}
+Let \(\dd\nu(u)=2u\dd u/(\e^{2\pi u}-1)\) for \(u>0\), and
+\(I(w)=\int_0^\infty (w^2+u^2)^{-1}\dd\nu(u)\) for \(w>0\).
+Binet's digamma formula \cite{binet} states
+\(\psi(w)=\log w-1/(2w)-I(w)\). Recurrence and duplication \cite{digamma}
+give \(E(t)=1/(2t)-I(t)\) and
+\[
+ \psi(z+1/2)=2\psi(2z)-\psi(z)-2\log2=\log z+I(z)-2I(2z).
+\]
+In \(I(2z)\) substitute \(u=2v\). With \(q=2\pi v>0\),
+\((\e^q-1)^{-1}-2(\e^{2q}-1)^{-1}=(\e^q+1)^{-1}\).
+Also \(\log z-\tfrac12\log t=\tfrac12\int_0^{1/4}(t+s)^{-1}\dd s\).
+It follows that \(R(t)=\int_0^\infty(t+s)^{-1}\dd\mu(s)\), where
+for any nonnegative measurable \(f\)
+\begin{equation}\label{eq:mu}
+ \int f(s)\dd\mu(s)=\frac12\int_0^{1/4} f(s)\dd s+
+ \int_0^\infty f(v^2+1/4)\frac{2v\dd v}{\e^{2\pi v}+1}.
+\end{equation}
+All arguments of \(\psi\) above are positive. Both measures are finite with
+all polynomial moments, since their densities in \(u,v\) are bounded at zero
+and decay exponentially at infinity.
+
+\topic{Moments with no asymptotic assumption.}
+Let \(B_j\) denote the Bernoulli numbers defined by
+\(v/(\e^v-1)=\sum_{j\ge0} B_j v^j/j!\) near zero.
+For \(j\in\NN\), put \(N_j=\int u^{2j}\dd\nu(u)\).
+Scaling by \(2\pi\) and using the zeta integral and its even values
+\cite{zeta} at \(2j+2>1\) gives
+\[
+ N_j=\frac{2\Gamma(2j+2)\zeta(2j+2)}{(2\pi)^{2j+2}}
+     =\frac{|B_{2j+2}|}{2j+2}, \qquad
+ \zeta(a)=\sum_{k\ge1}k^{-a}\quad(a>1).
+\]
+The plus-sign denominator in \eqref{eq:mu} changes \(N_j\) to
+\((1-2^{-2j-1})N_j\) by the same substitution. With \(h=1/4\),
+\[
+ M_k=\int s^k\dd\mu(s)
+ =\frac{h^{k+1}}{2(k+1)}+
+ \sum_{j=0}^{k}\binom{k}{j}h^{k-j}(1-2^{-2j-1})N_j.
+\]
+In particular \((N_0,N_1,N_2)=(1/12,1/120,1/252)\), and
+\[
+ (M_0,\ldots,M_5)=
+ \left(\frac16,\frac1{30},\frac4{315},\frac1{105},\frac{16}{1155},
+       \frac{1528}{45045}\right).
+\]
+
+\nextpage{A continuous monotonicity argument}
+\topic{Rigorous remainders.}
+For \(y>0,\ s\ge0\) and integer \(m\ge1\), the finite identity
+\[
+ \frac1{y+s}=\sum_{j=0}^{m-1}\frac{(-s)^j}{y^{j+1}}
+               +\frac{(-s)^m}{y^m(y+s)}
+\]
+has a strict remainder sign after integration because each measure gives
+positive mass to positive arguments. For \(R\) take \(y=t\) and
+\(m=3,4,5,6\). For \(I\) take \(y=t^2\), \(s=u^2\), \(m=1,2,3\), then
+subtract from \(1/(2t)\). The moment values give exactly
+\(Q<R<P\), \(Q_6<R<P_5\), \(p<E<q\) and \(p_6<E\), all polynomials
+evaluated at \(1/t\). In particular \(E,R>0\), since \(p(1/t)>0\) and
+\(\mu\) has positive mass. The same subtraction as in \eqref{eq:L} and
+\eqref{eq:refine} proves \(\mathcal D(x)>0\) and both pairs of error bounds
+for real \(x\ge1\). This proves the discrete estimates by another method.
+
+\begin{theorem}[Real interpolation]\label{th:real}
+For real \(x\ge1\), \(\mathcal F(x)\) is strictly decreasing, satisfies
+\eqref{eq:bracket} with \(t=x(x+1)\), and obeys \(b<\mathcal F(x)\le F_1<1\).
+\end{theorem}
+\begin{proof}
+Regard \(x=\sqrt{t+1/4}-1/2\) as a function of \(t\ge2\).
+Let \(a=1/E(t)-2t\), \(h=1/R(t)-6t\), and \(\rho=2t+h-2a\).
+Then \(\rho=\mathcal D/(ER)>0\) and \(\mathcal F=G(t,a,h)\), where
+\begin{equation}\label{eq:G}
+ G(t,a,h)=\frac{(2t+a)(6t+h)}{\rho}-6t,\qquad
+ \rho^2(G_t,G_a,G_h)=\bigl(-4(3a-h)^2,(6t+h)^2,-2(2t+a)^2\bigr).
+\end{equation}
+Both integrals may be differentiated under the integral sign: on a compact
+positive \(t\)-interval, their kernels and first derivatives are bounded
+uniformly by constants integrable against the finite measures.
+Strict Cauchy--Schwarz, with \(M_0=1/6\), gives
+\[
+ R^2 < \tfrac16\int (t+s)^{-2}\dd\mu(s)=-R'/6,
+\]
+since \((t+s)^{-1}\) is not constant on \([0,1/4]\). Hence \(h'>0\).
+For \(v>0\), \((1+v)^{-2}>1-2v\) since the cleared difference is
+\(v^2(3+2v)>0\). Taking \(v=u^2/t^2\) gives
+\[
+ -E'=\frac1{2t^2}-2t\int\frac{\dd\nu(u)}{(t^2+u^2)^2}
+ < W:=\frac1{2t^2}-\frac1{6t^3}+\frac1{30t^5}.
+\]
+Put \(p_0=p(1/t)>0\), \(e=1/(120t^4)-1/(252t^6)>0\).
+As \(E>p_0+e\), we have \(-E'-2E^2<W-2p_0^2-4p_0e<0\):
+the negative of the last expression times \(7560t^8\) equals
+\(105y^4+714y^3+1743y^2+1704y+478\), \(y=t-2\).
+Thus \(a'<0\). Equation \eqref{eq:G} and \(dt/dx=2x+1>0\) give
+strict decrease by the chain rule. The reciprocal bounds follow from
+\eqref{eq:clearL}--\eqref{eq:clearU} as before. The endpoint check used only
+the same bounds and the exact first difference.
+\end{proof}
+
+\nextpage{What the older results imply}
+\topic{A short proof of the discrete monotonicity.}
+Theorem 1.8 of Villarino \cite{villarino} considers the two corrections
+\[
+  f_m=E_m^{-1}-2m,\qquad \lambda_n=R_n^{-1}-6t_n .
+\]
+The former is strictly decreasing (Chen and Qi, equation (27)
+\cite{chenqi}) and the latter is increasing. All indices here are positive
+integers. Evaluate \(G\) of \eqref{eq:G} at \((t,f_t,\lambda_n)\), where
+\(t=t_n\). This is \(F_n\). To move to \(n+1\), first increase \(t\) to
+\(s=t_{n+1}\), then decrease \(f_t\) to \(f_s\), then increase
+\(\lambda_n\) to \(\lambda_{n+1}\).
+Each change leaves \(\rho\) positive because its initial value is
+\(D_n/(E_tR_n)>0\) and every change increases it or leaves it fixed.
+The first move cannot raise \(G\), the second strictly lowers it since
+\(6s+\lambda_n>6t+\lambda_n=1/R_n>0\), and the third cannot raise it.
+This proves the claimed strict decrease without separating consecutive
+reciprocal intervals. Only \(D_n>0\), not the desired monotonicity, was
+needed to start this argument.
+
+\topic{A qualification about the published proof.}
+In the displayed differentiation in \S2.2 of \cite{villarino}, the reciprocal
+of \(2\psi(x+1)-\log(x(x+1))\) calls for \(-2\psi'(x+1)\), not
+\(-\psi'(x+1)\), in the numerator of the derivative. This is an apparent
+missing factor in that display, not a counterexample to the stated theorem.
+The positive-measure proof of \(h'>0\) above supplies the needed conclusion
+without that display or any assumed accuracy of a numerical table.
+Independently, Theorem 1.1 in the same paper gives the signed triangular
+remainders at integer arguments. The arguments in this note need neither
+prior monotonicity theorem for their validity.
+
+\topic{How much of the refinement is routine?}
+It would be incorrect to attribute the constants \(b,c,\beta\) to
+a new asymptotic law. The expansion in \cite{chen} yields them by inversion,
+and its general recurrence supplies higher coefficients too. Standard
+truncations already imply the two rational inequalities
+\eqref{eq:bracket} by short polynomial checks. Continued fractions constructed
+from triangular asymptotic series have also been studied \cite{chenwang}.
+The order of \(A_n\) is a distinct assertion. In
+\[
+   A_{n+1}-A_n
+    =\frac{c(F_n-F_{n+1})}{(F_{n+1}-b)(F_n-b)}-(t_{n+1}-t_n),
+\]
+both terms on the right before subtraction are positive. Knowing only
+that \(F_n\) decreases does not decide the sign. Equation \eqref{eq:tail}
+and the five rational enclosures do decide it.
+
+\topic{Scope of the conclusion.}
+Theorem~\ref{th:sharp} concerns a specific sequence of shifts and the
+resulting best constants in a one-parameter family. It does not compare
+arbitrary rational functions. Neither an asymptotic expansion without
+remainder control nor the earlier floor identity establishes the order of
+these shifts at every positive integer.
+
+\nextpage{Why the integer domain matters}
+\begin{proposition}[Failure of the sharp real extrapolation]\label{prop:failure}
+Let \(\mathcal A(x)=c/(\mathcal F(x)-b)-x(x+1)\) for \(x\ge1\). Then
+\[
+             0.777659<\mathcal A(9/8)<0.777660<0.7778<\mathcal A(1).
+\]
+Thus \(\mathcal A\) is not increasing throughout \([1,\infty)\), and
+the right side of \eqref{eq:sharp} is false there.
+\end{proposition}
+\begin{proof}
+Take \(x=9/8,\ t=153/64\). The product at \(x+4\) is \(s=t+29\).
+By the positive-argument digamma recurrence,
+\[
+ \mathcal D(x)=\mathcal D(x+4)+\Delta,\qquad
+ \Delta=2\sum_{j=1}^4\frac1{x+j}-\sum_{j=1}^{29}\frac1{t+j}.
+\]
+The integral proof and rational addition give
+\[
+ \frac{655683442}{10^{10}}<l=L_*(s)+\Delta<\mathcal D(x)
+ <U_*(s)+\Delta=u<\frac{655683443}{10^{10}}.
+\]
+Even with the two outer fractions in place of \(l,u\), one obtains
+\[
+ T(t,777659/10^6,l)>10^{-8},\qquad T(t,777660/10^6,u)<-3\cdot10^{-9}.
+\]
+These finite comparisons can be reproduced by \texttt{shift\_boxes} in
+Appendix C, which evaluates the equivalent fractions
+\(cd/(1-(6t+b)d)-t\) at \(l,u\) after checking \(0<l<u<1/(6t+b)\).
+The real version of \eqref{eq:sign} now gives the two bounds.
+The first row of the integer table proves the last comparison. Since
+\(w\mapsto b+c/(t+w)\) decreases, a smaller shift means a larger
+remainder. Thus \(\mathcal F(9/8)>b+c/(t+\alpha)\).
+\end{proof}
+
+\topic{The floor needs a separate integrality condition.}
+For \(x\ge1\), \(0<\mathcal F(x)<1\) gives
+\(\fl{1/\mathcal D(x)}=6t\) if and only if \(6t\) is an integer.
+The forward implication is integrality of the floor. The converse follows
+from the remainder bound. At \(x=3/2\) the floor is \(23\), while
+\(6t=22.5\). At \(x=\sqrt2\), \(6t=12+6\sqrt2\) is irrational, and direct
+enclosures give floor \(21\). These are not counterexamples to the integer
+theorem. Conversely, some nonintegers do satisfy the integrality condition.
+
+\topic{Zero, negative and complex arguments.}
+Extending just the harmonic sums to \(n=0\) gives \(D_0=\gamma\).
+Since \(1/2<\gamma<1\) by the first-index estimate and strict decrease of
+\(H_m-\log m\), one gets \(\fl{1/\gamma}=1\ne0\).
+Negative integer indices are not defined for the sums here. At \(x=-m\)
+with \(m\ge1\) integral, \(\psi(1-m)\) has a pole, whereas
+\(\psi(m(m-1)+1)\) is finite \cite{digamma}. At the nonsingular \(x=-1/2\)
+the computed floor is \(0\), not \(-3/2\). The ordinary floor is an
+operation on real numbers, not on unordered complex values. At the imaginary unit \(x=i\),
+for example, \(6x(x+1)=-6+6i\) is not an integer. No complex extension
+is asserted.
+
+\nextpage{Computational verification and examples}
+\noindent The computations are attempts to expose sign, indexing and
+roundoff errors. They are not the logical basis of the universal integer
+theorems. Appendix C is a full executable listing, not pseudocode.
+
+\topic{Recorded enclosures.}
+The following are rounded values, not exact equalities. Full error radii
+for these and other cases are in \texttt{Verification/numeric-run.txt}.
+\begin{center}\small
+\begin{tabular}{@{}rrl l@{}}
+\toprule
+\(n\)&\(6n(n+1)\)& \(F_n\) & \(A_n\)\\ \midrule
+1 & 12 &0.950739999133885&0.777800412532389\\
+2 & 36 &0.743544705522784&0.787332982692781\\
+3 & 72 &0.676127520703106&0.798074931211579\\
+10 &660 &0.608791998114136&0.815050417183566\\
+100 &60\,600 &0.600096456121487&0.817856477030590\\
+\(10^6\)&6\,000\,006\,000\,000 &0.600000000000974&0.817888563049529\\ \bottomrule
+\end{tabular}
+\end{center}
+\noindent For example \(1/D_1\) lies strictly between \(12\) and \(13\).
+At \(10^6\) the correction to \(b\) is only about \(9.74\cdot10^{-13}\).
+
+\topic{Tests run.}
+The program used CPython 3.14.8, python-flint 0.9.0 (FLINT 3.6.0)
+and SymPy 1.14.0. Arb real balls enclose values rather than simply
+printing many digits \cite{arb}. The program requires strict separation
+and a unique integer floor. An inconclusive comparison fails the run.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}X@{}}
+\toprule
+Test & Result and scope\\ \midrule
+Symbolic identities & Seven residuals at zero and their derivatives, moments,
+reciprocal and shift certificates, partial derivatives and a slope polynomial
+checked by exact simplification.\\
+Rational intervals & \(1\) through \(256\): positive gaps, required bounds,
+floor via \(b<F_n<1\), all 255 adjacent decreases of \(F_n\) and increases of \(A_n\).\\
+Consecutive integers & \(1\) through \(10^6\): all gap, bound and floor tests
+passed. All \(999\,999\) adjacent pairs had both required strict orders.\\
+Scattered integers & \(4096\) seeded pairs of 21- to 256-bit starting indices
+and 12 triples centered at powers of ten through \(10^{1000}\) passed.\\
+Real arguments & \(4097\) grid points, \(\sqrt2\) and \(\pi\) passed the derivative
+and nonoptimal bound tests. The separate test at \(9/8\) reproduced the failure
+of the optimal integer upper bound.\\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\topic{A negative control.}
+Rounding each of \(\gamma,H_t,H_n\) separately to binary64 and evaluating
+\((\gamma+H_t)-2H_n\) gave floor errors of \(-31\) at \(n=5000\) and \(+68\)
+at \(n=10000\). At \(n=10^7\) the computed gap was zero. This is
+cancellation: the inputs grow like \(\log n\) or are constant, the gap is
+of order \(n^{-2}\), and inversion magnifies absolute error by order \(n^4\).
+These apparent failures are absent from the interval tests. Binary64
+results can depend on evaluation order and platform.
+
+\nextpage{Scope, related work and further questions}
+\topic{What the result adds to the floor identity.}
+For a fixed \(n\), the floor determines a unit interval for the reciprocal.
+The two bounds in \eqref{eq:sharp} give an interval of width
+\[
+ \frac{c(\beta-\alpha)}{(t_n+\alpha)(t_n+\beta)}.
+\]
+This is of order \(n^{-4}\). For instance, \(n=10\) gives a width of
+about \(3.18\cdot10^{-6}\). The best constants refer only to shifts of the
+form specified in Theorem~\ref{th:sharp}, with \(b\) and \(c\) fixed.
+
+\topic{Literature comparison.}
+The floor in \eqref{eq:floor} has a prior proof \cite{lts,archive}.
+The monotonicity of \(F_n\) follows from older inequalities as shown
+above. The constants \(b,c,\beta\) are recoverable from \cite{chen}.
+The more specific question is whether strict increase of \(A_n\) for
+\emph{every} positive integer has already been proved or follows directly
+from a known remainder theorem. The comparison did not identify such a
+statement. That is not evidence of priority.
+
+\topic{Coverage limits.}
+The comparison used OEIS and public Lean records, arXiv, journal and
+preprint texts, zbMATH Open, the NIST DLMF and the materials in
+\cite{berndt,search}. Terms included the harmonic diagonal, Ramanujan--Lodge
+corrections, shifted reciprocal errors, triangular-number continued
+fractions, digamma monotonicity and Stieltjes representations. Equivalent
+forms using \(\psi(t+1)-2\psi(n+1)\) and \(1/t-D_n\) were considered.
+No Google Scholar or MathSciNet publication search is included.
+Berndt's book was available only in preview. Some records, including those
+in \cite{related}, were accessible only as abstracts or metadata.
+Different normalizations or formulas presented as images may obscure
+equivalent results.
+
+\topic{Further questions.}
+Is the ordering of \(A_n\) implicit in a known signed continued-fraction
+remainder theorem? Can a single comparison principle handle more general
+products than \(n(n+1)\)? For the real interpolation, where is the
+minimum of \(\mathcal A\), and is it unique? Existence follows from
+continuity, Proposition~\ref{prop:failure} and \eqref{eq:tail}, whose
+pointwise proof works also for real \(t\ge30\). Uniqueness is not proved.
+
+\topic{AI disclosure.}
+At a human researcher's direction, Perplexity Computer derived the
+estimates, searched the literature, drafted the text, wrote the Coq and
+Python files and ran the checks. The integral proof is an alternative
+argument, not an independent human assessment. The prior Lean file was
+inspected but not rebuilt. No peer review or certification of originality
+is claimed. See \texttt{AI-Disclosure.md} for details.
+
+\clearpage
+\begingroup\small
+\renewcommand{\refname}{\sffamily\color{ink}References and source locations}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{5pt}
+\setlength{\parsep}{0pt}
+\bibitem{oeis} C. Kimberling, Array \(r(m,n)\), OEIS A227581,
+17 July 2013. See comments (1)--(4) in the internal entry.
+\src{https://oeis.org/A227581/internal}
+
+\bibitem{lts} Left to Solve, A227581. Solution credited to
+\texttt{@Aryan-Poonacha} (Codex agent), 28 November 2026, pull request 27925.
+See also the Expositions review dated 5 December 2026. This is a public
+proof record, not a journal article.
+\src{https://lefttosolve.com/p/oeis-a227581}
+\src{https://expositions.dev/proofs/oeis-a227581/}
+
+\bibitem{archive} \texttt{@Aryan-Poonacha}, Lean source for A227581, pinned
+revision. See \texttt{HarmonicDiagonal.gap}, \texttt{tlo}, \texttt{thi}
+and \texttt{OMA.solution}.
+\src{https://raw.githubusercontent.com/lefttosolve2/open-math-agents/86ee1c2fc86192817cf104e426f2bf7cf9c34b67/proofs/oeis-a227581.lean}
+
+\bibitem{other} OEIS A227582, with AlphaProof Nexus proof link. See also
+T. Adamczewski, OEIS Open: How many conjectures can language models
+turn into theorems?, arXiv:2608.11941v1 (2026), Appendix A.1, A227582.
+\src{https://oeis.org/A227582/internal}
+\src{https://arxiv.org/html/2608.11941v1}
+
+\bibitem{chen} C.-P. Chen, Asymptotic series related to Ramanujan's
+expansion for the harmonic number, Proc. Indian Acad. Sci. (Math. Sci.)
+\textbf{129} (2019), 77. Theorem 1 and (20), p.~6. Preprint (2018), (2.8).
+\src{https://www.ias.ac.in/article/fulltext/pmsc/129/05/0077}
+\src{https://rgmia.org/papers/v21/v21a52.pdf}
+
+\bibitem{villarino} M. B. Villarino, Ramanujan's harmonic number expansion
+into negative powers of a triangular number, J. Inequal. Pure Appl. Math.
+\textbf{9} (2008), no.~3, Art.~89. Theorems 1.1 and 1.8, \S2.2.
+\src{https://www.emis.de/journals/JIPAM/images/245_07_JIPAM/245_07_www.pdf}
+\src{https://arxiv.org/html/0707.3950v2}
+
+\bibitem{chenqi} C.-P. Chen and F. Qi, The best bounds of harmonic
+sequence, arXiv:math/0306233 (2003), (24)--(30).
+\src{https://arxiv.org/html/math/0306233}
+
+\bibitem{chenwang} C.-P. Chen and Q. Wang, Asymptotic expansions and
+continued fraction approximations for harmonic numbers,
+Appl. Anal. Discrete Math. \textbf{13} (2019), 569--582.
+Corollary 1.1 and Theorem 2.1.
+\src{https://pefmath.etf.bg.ac.rs/vol13num2/AADM-Vol13-No2-569-582.pdf}
+
+\bibitem{berndt} B. C. Berndt, Ramanujan's Notebooks, Part V, Springer
+(1998). Publisher preview only. The historical expansion was inspected
+as reproduced by Villarino, (1.5).
+\src{https://link.springer.com/book/10.1007/978-1-4612-1624-7}
+
+\bibitem{related} C. Mortici and M. B. Villarino, On the Ramanujan--Lodge
+harmonic number expansion, Appl. Math. Comput. \textbf{251} (2015), 423--430.
+W. Wang, Harmonic number expansions of the Ramanujan type.
+Abstract-level checks only.
+\src{https://ideas.repec.org/a/eee/apmaco/v251y2015icp423-430.html}
+\src{https://link.springer.com/article/10.1007/s00025-018-0920-8}
+
+\clearpage
+\bibitem{digamma} NIST Digital Library of Mathematical Functions (DLMF),
+\S5.2(i), \S5.4(ii), \S5.5(i),(iii). Definitions, poles and identities
+(5.4.14), (5.5.2), (5.5.8).
+\src{https://dlmf.nist.gov/5.2}
+\src{https://dlmf.nist.gov/5.4}
+\src{https://dlmf.nist.gov/5.5}
+
+\bibitem{binet} NIST DLMF, \S5.9(ii), equation (5.9.15), differentiated
+Binet integral.
+\src{https://dlmf.nist.gov/5.9}
+
+\bibitem{zeta} NIST DLMF, \S25.5(i), equation (25.5.1), and \S25.6(i),
+equation (25.6.2). Integral representation and positive even zeta values.
+\src{https://dlmf.nist.gov/25.5}
+\src{https://dlmf.nist.gov/25.6}
+
+\bibitem{errors} NIST DLMF, expansion (5.11.2), \S5.11(ii) for the
+signed remainder, and (5.15.1), (25.11.12) for trigamma.
+\src{https://dlmf.nist.gov/5.11}
+\src{https://dlmf.nist.gov/5.15}
+\src{https://dlmf.nist.gov/25.11}
+
+\bibitem{search} Search records, 13 December 2026: zbMATH Open identifier
+and topic queries and Chen record Zbl 1471.11105. Also Wolfram MathWorld,
+Harmonic Number, and the MathSciNet public query guide.
+\src{https://zbmath.org/?q=A227581}
+\src{https://zbmath.org/?q=Ramanujan+harmonic+number+expansion}
+\par\noindent{\footnotesize\url{https://zbmath.org/?q=an%3A1471.11105}}\par
+\src{https://mathworld.wolfram.com/HarmonicNumber.html}
+\src{https://mathscinet.ams.org/mathscinet/}
+
+\bibitem{coq} Coq 8.20.1 Reference Manual, Coq commands, stand-alone
+checker. Coquelicot library documentation for real analysis.
+\src{https://rocq-prover.org/doc/V8.20.1/refman/practical-tools/coq-commands.html}
+\src{https://coquelicot.gitlabpages.inria.fr/coquelicot/}
+
+\bibitem{arb} python-flint 0.9.0 documentation, \texttt{arb}: real balls,
+digamma and zeta.
+\src{https://python-flint.readthedocs.io/en/latest/arb.html}
+
+\bibitem{msc} Mathematics Subject Classification 2020, descriptions of
+26D15, 33B15 and 41A60.
+\src{https://msc2020.org/MSC_2020.csv}
+\end{thebibliography}
+\endgroup
+
+\nextpage{Appendix A. Proof certificate and trust boundary}
+\noindent A clean build of six source files used Coq 8.20.1, the standard
+library and Coquelicot 3.4.3. Both the compilation and the separate command
+\texttt{coqchk -silent -o Result Sharp} completed with exit status 0.
+The repository contains the six files in \texttt{Proofs/}, a Makefile and
+the log \texttt{Verification/formal-run.txt}. See \cite{coq} for details.
+
+\topic{Statement audit.}
+In the code, \texttt{har} is the harmonic sum defined by recursion starting
+at zero. \texttt{nt n} is the natural product \(n(n+1)\), and
+\texttt{tt n} its image in \(\RR\). \texttt{euler} is constructed as
+the limit of the positive-index sequence, not supplied as a parameter.
+\texttt{gap}, \texttt{rest}, \texttt{adjust} and \texttt{curve}
+denote \(D_n,F_n,A_n\) and \(C_n\). \texttt{Int\_part} is the integer
+floor (\texttt{up} minus one). Coq totalizes logarithms and inverses at
+zero. Every pointwise theorem requires \(1\le n\), every division in
+the estimates has its sign justified, and a value at zero cannot affect
+the limits. There is no assumption of the floor or of a numerical bound
+on \(\gamma\).
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & Main content in dependency order\\ \midrule
+\texttt{Steps.v}& Four derivative identities, sign rules and mean value arguments.\\
+\texttt{Corrections.v}& Existence of the limit, strict comparison, ordinary and triangular estimates.\\
+\texttt{Gap.v}& Positivity, polynomial certificates, interval separation, first term, floor.\\
+\texttt{Result.v}& Limits and \texttt{reviewed\_theorem}: the integer bounds, strict decrease, uniform range, floor and both limits in \eqref{eq:limits}.\\
+\texttt{Refined.v}& Three further derivative signs and \texttt{refined\_gap}, namely \eqref{eq:refine} for integer indices.\\
+\texttt{Sharp.v}& \texttt{sharp\_integer\_shifts}: strict increase, limit, sharp inequality, equality at one and both optimality equivalences.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\topic{Logical assumptions.}
+For each final statement \texttt{Print Assumptions} lists:
+\begin{lstlisting}
+ClassicalDedekindReals.sig_not_dec
+ClassicalDedekindReals.sig_forall_dec
+FunctionalExtensionality.functional_extensionality_dep
+Classical_Prop.classic
+\end{lstlisting}
+\noindent These are two classical decision
+principles of the real-number construction, dependent functional
+extensionality and excluded middle. The files contain no new axioms or
+admitted proofs. The wider checker context also lists standard machine
+integer and string primitives. It reports no type-in-type, unsafe
+fixpoints or assumed positivity. The import warning about alternative
+coercion paths for \texttt{Rbar} is preserved in the log.
+
+\topic{Not certified by Coq.}
+The real-variable argument, its \(9/8\) counterexample, the incidental
+improved shifts \(7/4,-1/3\), the literature comparison and all Python
+computations are outside these two formal statements. A checker cannot
+certify correct translation of the intended question, priority or significance.
+
+\nextpage{Appendix B. Reproduction protocol}
+\topic{Rational enclosure of \(\gamma\).}
+The first 256 cases use exact rational arithmetic in FLINT, independent
+of digamma evaluation. At the positive integer \(m=64\), set
+\[
+  S_k=\sum_{j=1}^k \frac{B_{2j}}{2j\,m^{2j}},
+  \qquad L_2=2\sum_{j=0}^{79}\frac{1}{(2j+1)3^{2j+1}},
+  \qquad U_2=L_2+\frac{9}{4\cdot161\cdot3^{161}}.
+\]
+Integrate the geometric series for \(2/(1-v^2)\) from zero to \(1/3\).
+This gives \(\log2\). Replacing each \(2j+1\) in the tail by 161
+and summing a geometric series of ratio \(1/9\) gives
+\(L_2<\log2<U_2\). By the signed first-neglected-term bound for positive
+arguments in \cite{errors}, \(\psi(64)=H_{63}-\gamma\) yields, with
+\(q_0=H_{63}+1/128\),
+\[
+ q_0-6U_2+\min(S_{12},S_{13})\le\gamma\le
+ q_0-6L_2+\max(S_{12},S_{13}).
+\]
+The code verifies that the width is positive and below \(10^{-38}\).
+It adds \(H_t-2H_n\) exactly, checks positivity before inversion, then
+compares interval endpoints in the order reversed by each reciprocal.
+
+\topic{Real-ball schedule.}
+Let \(m\) be the number of binary digits of \(t\).
+Compute \(\psi(t+1)-2\psi(n+1)\) at \(\max(256,6m+160)\) bits. The dense run ends
+at 400 bits. For each random pair draw a bit length \(k\) uniformly from
+\(\{21,\dots,256\}\), then a starting index \(2^{k-1}+r\) with
+\(0\le r<2^{k-1}\) from \texttt{random.Random(227581)}.
+Triples are \(10^j-1,10^j,10^j+1\) for
+\[
+                  j=1,2,3,6,9,12,25,50,100,200,500,1000.
+\]
+The last used 40\,024 bits. For \(n=10^{1000}\), the reported enclosures
+for \(t(F_n-b)\) and \(t(\beta-A_n)\) have midpoints
+\(0.97428571428571428571428571428571\) and
+\(0.32420438011205204469796277572268\), respectively, with radii
+less than \(5\cdot10^{-33}\). These examples do not prove the limits.
+
+\topic{Real test.}
+Use 256 bits at \(x=1+j/1024\) for \(0\le j\le4096\), and at
+\(\sqrt2,\pi\). With \(\zeta(2,v)=\sum_{m\ge0}(m+v)^{-2}=\psi'(v)\)
+for \(v>0\) \cite{errors}, compute
+\(\mathcal D'(x)=(2x+1)\zeta(2,t+1)-2\zeta(2,x+1)\)
+and \(\mathcal F'=-\mathcal D'/\mathcal D^2-6(2x+1)\).
+This tests the derivative directly rather than by subtracting nearby values.
+The separate rational calculation at \(9/8\) does not use Arb.
+
+\topic{Commands.}
+From the repository root, install the Python dependencies in a virtual
+environment with \texttt{python -m pip install -r Verification/requirements.txt}.
+Run \texttt{make formal} with Coq and Coquelicot, or \texttt{make numeric}
+for the computations. Run \texttt{make verify} for both.
+
+\nextpage{Appendix C. Executable counterexample search}
+\noindent This listing is included in the source verbatim. Copy the text between
+the listing delimiters in the \LaTeX{} source, or use
+\texttt{Verification/audit.py} in the repository. No network access or
+input data are required after installation.\par
+\hrule
+\begin{lstlisting}[language=Python]
+"""Counterexample search for the harmonic reciprocal remainder.
+
+Python 3.14.8, python-flint 0.9.0 (FLINT 3.6.0), SymPy 1.14.0.
+Run: python audit.py. No network or input files. No reliance on Python asserts.
+All checks fail closed: even an indeterminate ball comparison is a failure.
+"""
+import math
+import platform
+import random
+import flint
+from flint import arb, ctx, fmpq as Q
+import sympy as sp
+
+SEED = 227581
+COUNT = 1_000_000
+TRIALS = 4096
+POWERS = (1, 2, 3, 6, 9, 12, 25, 50, 100, 200, 500, 1000)
+
+
+def require(ok, info):
+    if not ok:
+        raise ArithmeticError(info)
+
+
+def algebra():
+    # Independent moment construction. The zeta(2j) evaluation gives the
+    # (2j-1)-power Bose integral with the leading factor 2 as |B_2j|/(2j).
+    t, x = sp.symbols("t x", positive=True)
+    I = sp.Integer
+    a, b = sp.Rational(1, 4), sp.Rational(3, 5)
+    c = sp.Rational(341, 350)
+    bose = [abs(sp.bernoulli(2*j))/(2*j) for j in range(1, 7)]
+    fermi = [r*(1-I(2)**(-2*j-1)) for j, r in enumerate(bose)]
+    mu = [a**(k+1)/(2*(k+1)) + sum(
+        sp.binomial(k,j)*a**(k-j)*fermi[j] for j in range(k+1))
+        for k in range(6)]
+    require(mu == [sp.Rational(1,6), sp.Rational(1,30),
+                   sp.Rational(4,315), sp.Rational(1,105),
+                   sp.Rational(16,1155), sp.Rational(1528,45045)], mu)
+    print("Stieltjes moments:", mu)
+    L = 1/(2*t) - bose[0]/t**2 - 2*sum(
+        (-1)**k*r/t**(k+1) for k,r in enumerate(mu[:3]))
+    U = L + (bose[1]+2*mu[3])/t**4
+    for expr, num in (
+        (1-(6*t+b+c/(t+2))*U, 169302*x**2+421622*x+113527),
+        ((6*t+b+c/(t-1))*L-1, 57729*x+111266)):
+        # Compare primitive numerators after clearing positive denominators.
+        p, d = sp.cancel(expr.subs(t, x+2)).as_numer_denom()
+        require(sp.expand(p-num)==0, (p, num))
+        for w in (p, d):
+            require(min(sp.Poly(w, x).all_coeffs()) > 0, w)
+    require(L.subs(t, 6)+sp.Rational(1,20) == sp.Rational(2101,27216),
+            "first-step lower bound")
+    # Independent formal inversion to degree 2 beyond 6t. Does not assume
+    # that either L or U is itself the true gap.
+    residue = sp.series(1/U-6*t, t, sp.oo, 3).removeO()
+    require(sp.cancel(residue-b-c/t+sp.Rational(2789,3500)/t**2)==0, residue)
+    print("Cleared numerators and denominators: positive coefficients.")
+    print("Formal expansion of 1/U - 6t through t^-2:", residue)
+    # Check the four derivatives of the elementary proof, as a separate test.
+    p = x/2-x**2/12
+    P = x/6-x**2/30+4*x**3/315
+    for f, slope in ((p, -x**4/(6*(1+x)**3)),
+                     (p+x**4/120, x**6*(x**2+5*x+5)/(30*(1+x)**5))):
+        h = f-f.subs(x,x/(1+x))-sp.log(1+x)+x/(1+x)
+        require(h.subs(x,0)==0 and sp.cancel(sp.diff(h,x)-slope)==0, f)
+    for f, slope in ((P,8*x**8*(9-x**2)/(105*(1-x**2)**4)),
+                     (P-x**4/105,-32*x**10*(5-x**2)/(105*(1-x**2)**5))):
+        h = (f.subs(x,x**2/(1-x))-f.subs(x,x**2/(1+x))
+             -(sp.log(1+x)-sp.log(1-x))/2+x)
+        require(h.subs(x,0)==0 and sp.cancel(sp.diff(h,x)-slope)==0, f)
+    print("Four zero values and four differentiated residuals: exact.")
+    # Extra controls: the original shifts are not optimal, even for t >= 2.
+    for expr, num in (
+        (1-(6*t+b+c/(t+sp.Rational(7,4)))*U,
+         266994*x*x+622534*x+79319),
+        ((6*t+b+c/(t-sp.Rational(1,3)))*L-1, 9989*x+11306)):
+        p, d = sp.cancel(expr.subs(t,x+2)).as_numer_denom()
+        require(sp.expand(p-num)==0, (p,num))
+        for w in (p,d):
+            require(min(sp.Poly(w,x).all_coeffs()) > 0, w)
+    # Sign transfer and continuous monotonicity, checked algebraically.
+    a, h = sp.symbols("a h")
+    r = 2*t+h-2*a
+    G = 1/(1/(2*t+a)-2/(6*t+h))-6*t
+    for arg, target in ((t,-4*(3*a-h)**2), (a,(6*t+h)**2),
+                        (h,-2*(2*t+a)**2)):
+        require(sp.cancel(r**2*sp.diff(G,arg)-target)==0, arg)
+    p = 1/(2*t)-1/(12*t**2)
+    e = 1/(120*t**4)-1/(252*t**6)
+    v = 1/(2*t**2)-1/(6*t**3)+1/(30*t**5)-2*p**2-4*p*e
+    poly = 105*x**4+714*x**3+1743*x**2+1704*x+478
+    require(sp.cancel((-7560*t**8*v).subs(t,x+2)-poly)==0,"slope")
+    print("Tighter shifts, three partial derivatives and slope polynomial: exact.")
+    # Three higher-order drops used in the sharp-shift follow-up.
+    p6 = x/2-x**2/12+x**4/120-x**6/252
+    P5 = P-x**4/105+16*x**5/1155
+    Q6 = P5-1528*x**6/45045
+    B = p6-p6.subs(x,x/(1+x))-sp.log(1+x)+x/(1+x)
+    bp = -x**8*(5*x**4+35*x**3+98*x**2+126*x+63)/(210*(1+x)**7)
+    require(B.subs(x,0)==0 and sp.cancel(sp.diff(B,x)-bp)==0, "p6")
+    for f, slope in (
+        (P5,32*x**12*(191-26*x**2-5*x**4)/(1155*(1-x**2)**6)),
+        (Q6,-128*x**14*(3045+266*x**2-255*x**4)/(15015*(1-x**2)**7))):
+        h = (f.subs(x,x**2/(1-x))-f.subs(x,x**2/(1+x))
+             -(sp.log(1+x)-sp.log(1-x))/2+x)
+        require(h.subs(x,0)==0 and sp.cancel(sp.diff(h,x)-slope)==0, f)
+    beta = sp.Rational(2789,3410)
+    K = sp.Rational(791675,2441901)
+    l = (p6-2*P5).subs(x,1/t)
+    r = (x/2-x**2/12+x**4/120-2*Q6).subs(x,1/t)
+    v = U-2*mu[4]/t**5
+    require(sp.cancel(l-v+bose[2]/t**6)==0,"lower from moments")
+    require(sp.cancel(r-v-2*mu[5]/t**6)==0,"upper from moments")
+    def T(w,y):
+        return c*y-(t+w)*(1-(6*t+b)*y)
+    for d in (l,r):
+        series = sp.series(c*d/(1-(6*t+b)*d)-t,t,sp.oo,2)
+        require(sp.cancel(series.removeO()-beta+K/t)==0, series)
+    y = t-30
+    for expr, num, den in (
+        (T(beta-K/(t-4),l),
+         586114045*t**3+11986539039*t**2+5800312494*t+542106730,
+         22563165240*t**6*(t-4)),
+        (-T(beta-K/(t+7),r),
+         11952353523*y**3+836778509826*y**2+17710072415508*y+100848323819576,
+         97773716040*t**6*(t+7))):
+        require(sp.cancel(expr-num/den)==0, expr)
+        for w in (num,den):
+            require(min(sp.Poly(w.subs(t,x+30),x).all_coeffs()) > 0, w)
+    print("Three higher drops, shift expansion and two tail certificates: exact.")
+
+
+def shift_boxes():
+    # Rational recurrence for real digamma at x -> x+4 or integer x -> 5.
+    b,c = Q(3,5),Q(341,350)
+    def bounds(x,k):
+        t=x*(x+1)
+        s=(x+k)*(x+k+1)
+        require((s-t).denominator == 1, "noninteger shift")
+        delta = (2*sum(1/(x+j) for j in range(1,k+1))
+                 -sum(1/(t+j) for j in range(1,int(s-t)+1)))
+        d=1/(6*s)-1/(60*s**2)-8/(315*s**3)+Q(23,840)/s**4-Q(32,1155)/s**5
+        lo,hi=d-1/(252*s**6)+delta,d+Q(3056,45045)/s**6+delta
+        require(0 < lo < hi < 1/(6*t+b), ("gap box",x))
+        def shift(v):
+            return c*v/(1-(6*t+b)*v)-t
+        return shift(lo),shift(hi)
+    for n,(a,z) in enumerate(((7778,7779),(7870,7880),(7980,7990),
+                              (8040,8050),(8050,8090)),1):
+        l,u=bounds(Q(n),5-n)
+        require(Q(a,10000)<l<u<Q(z,10000),("small shifts",n))
+    l,u=bounds(Q(9,8),4)
+    require(Q(777659,10**6)<l<u<Q(777660,10**6), "9/8 box")
+    print("Exact rational shift boxes: indices 1..5 passed.")
+    print("Real counterexample: 0.777659 < A(9/8) < 0.777660 < 0.7778 < A(1).")
+
+
+def gamma_box():
+    # DLMF 5.11.2 and 5.11(ii), psi(64)=H_63-gamma. No floating input.
+    # ln(2)=2*atanh(1/3); bound the remaining powers by a geometric tail.
+    J, m = 80, 64
+    lo = sum(Q(2,(2*j+1)*3**(2*j+1)) for j in range(J))
+    hi = lo + Q(9,4*(2*J+1)*3**(2*J+1))
+    def B(k):
+        return sum(Q.bernoulli(2*j)/(2*j*m**(2*j)) for j in range(1,k+1))
+    s, r = sorted([B(12), B(13)])
+    q = Q.harmonic(m-1)+Q(1,2*m)
+    return q-6*hi+s, q-6*lo+r
+
+
+def exact_test():
+    g, G = gamma_box()
+    require(0 < G-g < Q(1,10**38), G-g)
+    print("Rational enclosure of gamma, width <", "1e-38")
+    prev = prevA = None
+    for n in range(1,257):
+        t = n*(n+1)
+        d = Q.harmonic(t)-2*Q.harmonic(n)
+        require(g+d > 0, ("rational sign", n))
+        lo = 1/(G+d)-6*t
+        hi = 1/(g+d)-6*t
+        require(Q(3,5)+Q(341,350*(t+2)) < lo <= hi
+                < Q(3,5)+Q(341,350*(t-1)) and hi < 1,
+                ("rational endpoints",n))
+        require(prev is None or hi < prev, ("rational monotonicity",n))
+        a = Q(341,350)/(hi-Q(3,5))-t
+        z = Q(341,350)/(lo-Q(3,5))-t
+        require(Q(7778,10000)<a<=z<Q(2789,3410), ("rational shifts",n))
+        require(prevA is None or prevA<a, ("rational shift increase",n))
+        prevA = z
+        prev = lo
+    print("Exact rational enclosures: n=1..256 passed, 255 F drops and A rises.")
+
+
+def check(n):
+    t = n*(n+1)
+    ctx.prec = max(256, 6*t.bit_length()+160)
+    # psi(t+1)-2 psi(n+1) is D, not D-gamma or D+gamma.
+    D = arb(t+1).digamma()-2*arb(n+1).digamma()
+    require(D > 0, ("ball gap", n))
+    y = 1/D
+    F = y-6*t
+    b,c = arb(3)/5,arb(341)/350
+    require(b+c/(t+2) < F < b+c/(t-1), ("ball bounds",n,F))
+    require(y.floor().unique_fmpz()==6*t, ("ball floor", n))
+    A = c/(F-b)-t
+    beta, K = arb(2789)/3410, arb(791675)/2441901
+    require(arb(7778)/10000 < A < beta, ("ball shift",n,A))
+    if n >= 5:
+        require(beta-K/(t-4)<A<beta-K/(t+7), ("ball tail",n,A))
+    return F,A
+
+
+def ordered(left,right):
+    return left[0] > right[0] and left[1] < right[1]
+
+
+def search():
+    prev = None
+    for n in range(1,COUNT+1):
+        cur = check(n)
+        require(prev is None or ordered(prev,cur), ("dense pair", n))
+        prev = cur
+        if n in (1,2,3,10,100,5000,10000,COUNT):
+            print("n =",n,"F in",cur[0].str(28),"A in",cur[1].str(22))
+    print("Dense interval:",COUNT,"positive gaps, bounds and floors;",
+          COUNT-1,"F drops and A rises. Last precision:",ctx.prec,"bits.")
+    rng = random.Random(SEED)
+    for _ in range(TRIALS):
+        k = rng.randint(21,256)
+        n = 2**(k-1)+rng.getrandbits(k-1)
+        require(ordered(check(n),check(n+1)), ("random pair", n))
+    print("Random pairs:",TRIALS,"passed. Seed =", SEED)
+    for k in POWERS:
+        n = 10**k
+        left,mid,right = check(n-1),check(n),check(n+1)
+        require(ordered(left,mid) and ordered(mid,right), ("power triple",k))
+    print("Power-of-ten triples:", len(POWERS), "passed. Last precision:",
+          ctx.prec, "bits.")
+    n = 10**1000
+    t = n*(n+1)
+    F,A = check(n)
+    print("Scaled error at 10^1000:",((F-arb(3)/5)*t).str(32))
+    print("Scaled shift at 10^1000:",((arb(2789)/3410-A)*t).str(32))
+    # Outside the theorem. The natural zero-index extension fails the floor.
+    ctx.prec = 256
+    require((1/arb.const_euler()).floor().unique_fmpz()==1, "zero control")
+    print("Outside domain: at zero, floor = 1 and predicted value = 0.")
+
+
+def roundoff():
+    # Deliberately unsafe binary64 arithmetic, NOT the test of the theorem.
+    ctx.prec = 256
+    g = arb.const_euler()
+    for n in (5000,10000,10**7):
+        t = n*(n+1)
+        Hn, Ht = arb(n+1).digamma()+g, arb(t+1).digamma()+g
+        d = (float(g)+float(Ht))-2.0*float(Hn)
+        print("Binary64 n =",n,"gap =",d,"floor error =",
+              math.floor(1.0/d)-6*t if d else "undefined")
+
+
+def extension():
+    ctx.prec = 256
+    def gap(x):
+        return (x*(x+1)+1).digamma()-2*(x+1).digamma()
+    def stress(x):
+        t = x*(x+1)
+        d = gap(x)
+        F = 1/d-6*t
+        # Trigamma is the Hurwitz zeta function with exponent 2.
+        g = (2*x+1)*arb(2).zeta(t+1)-2*arb(2).zeta(x+1)
+        slope = -g/d**2-6*(2*x+1)
+        b,c = arb(3)/5,arb(341)/350
+        require(d > 0 and slope < 0 and F < 1 and
+                b+c/(t+arb(7)/4) < F < b+c/(t-arb(1)/3), ("real", x))
+    for j in range(4097):
+        stress(1+arb(j)/1024)
+    stress(arb(2).sqrt())
+    stress(arb.pi())
+    print("Real extension: 4097 grid points, sqrt(2), pi passed.")
+    x = arb(9)/8
+    t = x*(x+1)
+    A = (arb(341)/350)/(1/gap(x)-6*t-arb(3)/5)-t
+    require(arb(777659)/10**6<A<arb(777660)/10**6,"9/8 independent")
+    print("Direct digamma A(9/8) in",A.str(26))
+    for x in [arb(-1)/2, arb(1)/2, arb(3)/2, arb(2).sqrt()]:
+        y = 1/gap(x)
+        print("No floor extension: x =",x.str(14),"floor =",y.floor().unique_fmpz(),
+              "6t =",(6*x*(x+1)).str(16))
+
+
+if __name__ == "__main__":
+    print("Python",platform.python_version(),"python-flint",flint.__version__,
+          "FLINT",flint.__FLINT_VERSION__,"SymPy",sp.__version__)
+    algebra()
+    shift_boxes()
+    exact_test()
+    search()
+    extension()
+    roundoff()
+    print("Completed without a failed or indeterminate in-domain check.")
+\end{lstlisting}
+\end{document}
