@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: >-
+  Cite this collection of proofs and supporting software by its project name
+  and the commit you used. See AI-Disclosure.md for research provenance.
+type: software
+title: "Optimal Rational Bounds for the Reciprocal Remainder in Kimberling’s Harmonic-Number Identity"
+authors:
+  - name: "Kimberling Harmonic Bounds project"
+abstract: >-
+  Coq proofs of rational bounds for the fractional part in Kimberling's
+  harmonic-number identity, with a manuscript and reproducible tests.
+  The optimality result concerns constant denominator shifts on the
+  positive integers. Priority is not claimed.
+keywords:
+  - harmonic numbers
+  - real analysis
+  - rational bounds
+  - formal verification
+  - Coq
